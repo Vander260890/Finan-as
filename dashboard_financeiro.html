@@ -363,18 +363,6 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
         <div style="position:relative;height:300px"><canvas id="chartHealth" role="img" aria-label="Evolução financeira">Evolução.</canvas></div>
       </div>
 
-      <!-- PARA ONDE FOI O DINHEIRO -->
-      <div class="card" style="margin-bottom:18px" id="flowCard">
-        <div class="card-hd"><span>Para onde foi o dinheiro</span><span class="card-hint">respeita os filtros · compara o que sobrou com onde o dinheiro está</span></div>
-        <div id="flowBody"></div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
-          <label style="font-size:11px;color:var(--t2);font-weight:600">Quanto tenho hoje na poupança (opcional)<br>
-            <input id="flowPoup" type="number" step="0.01" placeholder="ex: 204259.49" oninput="saveFlow();renderFlow()" style="margin-top:4px;width:190px"/></label>
-          <label style="font-size:11px;color:var(--t2);font-weight:600">Quanto tenho hoje em conta/carteira (opcional)<br>
-            <input id="flowConta" type="number" step="0.01" placeholder="ex: 15000" oninput="saveFlow();renderFlow()" style="margin-top:4px;width:190px"/></label>
-        </div>
-      </div>
-
       <!-- CHARTS -->
       <div class="charts-row">
         <div class="card">
@@ -844,7 +832,7 @@ function applyFilters(){
 
   filtered=base;
   page=1;
-  renderBC();renderPills();renderMetrics();renderDrill();renderCharts();renderHealth();renderFlow();renderTable();updateSb();
+  renderBC();renderPills();renderMetrics();renderDrill();renderCharts();renderHealth();renderTable();updateSb();
 }
 
 function getFV(){return{
@@ -1397,39 +1385,6 @@ function renderHealth(){
 }
 
 
-/* ── PARA ONDE FOI O DINHEIRO ─────────────────────────────────────── */
-function saveFlow(){try{localStorage.setItem('flowPoup',document.getElementById('flowPoup').value);localStorage.setItem('flowConta',document.getElementById('flowConta').value);}catch(e){}}
-function loadFlow(){try{const a=localStorage.getItem('flowPoup'),b=localStorage.getItem('flowConta');if(a!==null)document.getElementById('flowPoup').value=a;if(b!==null)document.getElementById('flowConta').value=b;}catch(e){}}
-function flowCalc(rows,poupReal,contaReal){
-  const sum=t=>rows.filter(d=>d.tipo===t).reduce((a,d)=>a+d.valor,0);
-  const e=sum('entrada'),sa=sum('saida'),iv=sum('investimento'),lq=sum('liquidacao'),rd=sum('rendimento'),aq=sum('aquisicao');
-  const sobra=e-sa,poupLiq=iv-lq,resto=sobra-poupLiq-aq;
-  const poupCalc=poupLiq+rd;
-  return{e,sa,sobra,poupLiq,aq,resto,rd,poupCalc,
-    difPoup:(poupReal!=null)?poupReal-poupCalc:null,
-    naoLanc:(contaReal!=null)?resto-contaReal:null};
-}
-function renderFlow(){
-  const box=document.getElementById('flowBody');if(!box)return;
-  const gv=id=>{const v=document.getElementById(id)?.value;return(v===''||v==null||isNaN(parseFloat(v)))?null:parseFloat(v);};
-  const f=flowCalc(filtered,gv('flowPoup'),gv('flowConta'));
-  const row=(ic,txt,val,col,sub)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px"><span style="color:${col};font-weight:700;margin-right:6px">${ic}</span>${txt}${sub?`<div style="font-size:11px;color:var(--t3);margin-top:2px">${sub}</div>`:''}</div><div style="font-size:15px;font-weight:700;color:${col};white-space:nowrap">${fmtR(val)}</div></div>`;
-  let h=row('＝','Sobrou no período <span style="color:var(--t3);font-size:11px">(entradas − saídas)</span>',f.sobra,f.sobra>=0?'#1a7a52':'#b83a1c');
-  h+=row('→','Foi para a poupança <span style="color:var(--t3);font-size:11px">(aplicações − resgates)</span>',f.poupLiq,'#1855a3');
-  h+=row('→','Virou bens <span style="color:var(--t3);font-size:11px">(aquisição de bens)</span>',f.aq,'#0e7490');
-  h+=row('＝','Resto sem destino lançado',f.resto,f.resto>=0?'#6b6960':'#b83a1c',f.resto>=0?'Dinheiro em conta + gastos que não foram anotados na planilha.':'Negativo: saiu mais para poupança e bens do que sobrou. Normalmente significa que havia dinheiro guardado antes do período.');
-  h+=`<div style="height:8px"></div>`;
-  h+=row('＋','Rendimento da poupança <span style="color:var(--t3);font-size:11px">(ganho que não passou pelo seu caixa)</span>',f.rd,'#5c3fa0');
-  h+=row('＝','Poupança calculada pela planilha <span style="color:var(--t3);font-size:11px">(aplicações − resgates + rendimento)</span>',f.poupCalc,'#1855a3');
-  if(f.difPoup!==null){
-    h+=row('Δ','Diferença para a poupança real que você informou',f.difPoup,'#8a5200',f.difPoup>=0?'Esse valor já estava na poupança antes de a planilha começar (ou entrou sem ser lançado).':'A planilha mostra mais poupança do que você informou: pode haver resgate ou ajuste não lançado.');
-  }
-  if(f.naoLanc!==null){
-    h+=row('Δ','Gasto provavelmente não lançado',f.naoLanc,f.naoLanc>0?'#b83a1c':'#1a7a52',f.naoLanc>0?'Resto sem destino menos o que você tem em conta: foi gasto e não está na planilha.':'Você tem em conta mais do que o resto indica: pode haver entrada não lançada ou saldo anterior.');
-  }
-  box.innerHTML=h;
-}
-
 function renderLineChart(){
   const byK={};
   filtered.forEach(d=>{
@@ -1830,7 +1785,6 @@ Chart.defaults.set('plugins.datalabels',{display:false});
 
 
 async function init(){
-  loadFlow();
   try{
     await loadData();
     document.getElementById('loadingState').style.display='none';
