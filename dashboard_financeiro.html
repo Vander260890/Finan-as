@@ -65,7 +65,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .metric:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.08);border-color:var(--border2)}
 .metric.sel{transform:translateY(-2px);box-shadow:0 0 0 2px var(--mc,#888);border-color:var(--mc,#888)}
 .metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--mc,#888)}
-.metric.mg{--mc:#1a7a52}.metric.mr{--mc:#b83a1c}.metric.mb{--mc:#1855a3}.metric.ma{--mc:#8a5200}.metric.mx{--mc:#6b6960}.metric.mp{--mc:#5c3fa0}
+.metric.mg{--mc:#1a7a52}.metric.mr{--mc:#b83a1c}.metric.mb{--mc:#1855a3}.metric.ma{--mc:#8a5200}.metric.mx{--mc:#6b6960}.metric.mp{--mc:#5c3fa0}.metric.mq{--mc:#0e7490}
 .mtip{position:absolute;top:8px;right:8px;font-size:9px;color:var(--t3);opacity:0;transition:opacity .15s}
 .metric-avg{color:var(--t3);font-size:10px;font-weight:500;white-space:nowrap}
 .metric-avg[title]{cursor:help;border-bottom:1px dashed var(--t3)}
@@ -134,7 +134,7 @@ td.vp{color:var(--green);font-weight:600}td.vn{color:var(--red);font-weight:600}
 td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600}
 .badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
 .be{background:var(--gbg);color:var(--green)}.bs{background:var(--rbg);color:var(--red)}
-.bi{background:var(--bbg);color:var(--blue)}.bl{background:var(--abg);color:var(--amber)}
+.bq{background:#e0f2f6;color:#0e7490}.bp{background:#eeebf9;color:#5c3fa0}.bi{background:var(--bbg);color:var(--blue)}.bl{background:var(--abg);color:var(--amber)}
 
 /* PAGINATION */
 .pagination{display:flex;align-items:center;justify-content:space-between;padding:9px 17px;border-top:1px solid var(--border);font-size:11px;color:var(--t2);background:var(--s2)}
@@ -325,7 +325,17 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
             <div class="ac-drop" id="acItem"></div>
           </div>
         </div>
-                <div class="fg"><span class="fl">Valor mín.</span>
+        <!-- TIPO multi -->
+        <div class="fg"><span class="fl">Tipo</span>
+          <div class="ac-wrap">
+            <div class="multi-input" onclick="toggleDrop('acTipo',event)">
+              <div id="tipoPills" class="mpills"></div>
+              <input id="fTipo" type="text" placeholder="Selecionar…" readonly style="cursor:pointer"/>
+            </div>
+            <div class="ac-drop" id="acTipo"></div>
+          </div>
+        </div>
+        <div class="fg"><span class="fl">Valor mín.</span>
           <input id="fVMin" type="number" placeholder="R$ 0" oninput="applyFilters()"/>
         </div>
         <div class="fg"><span class="fl">Valor máx.</span>
@@ -353,6 +363,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
             <span class="lg-i"><span class="lg-dot" style="background:#1855a3"></span>Investimento</span>
             <span class="lg-i"><span class="lg-dot" style="background:#8a5200"></span>Liquidação</span>
           <span class="lg-i"><span class="lg-dot" style="background:#5c3fa0"></span>Rendimento</span>
+          <span class="lg-i"><span class="lg-dot" style="background:#0e7490"></span>Aquisição de Bens</span>
           </div>
           <div style="position:relative;height:280px"><canvas id="chartMes" role="img" aria-label="Fluxo mensal">Barras mensais.</canvas></div>
         </div>
@@ -371,6 +382,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
               <span class="lg-i"><span class="lg-dot" style="background:#1a7a52;border-radius:50%"></span>Entradas</span>
               <span class="lg-i"><span class="lg-dot" style="background:#b83a1c;border-radius:50%"></span>Saídas</span>
               <span class="lg-i"><span class="lg-dot" style="background:#5c3fa0;border-radius:50%"></span>Rendimento</span>
+              <span class="lg-i"><span class="lg-dot" style="background:#0e7490;border-radius:50%"></span>Aquisição de Bens</span>
               <span class="lg-i"><span class="lg-dot" style="background:#6b6960;border-radius:50%"></span>Saldo</span>
             </div>
             <div style="display:flex;gap:4px">
@@ -392,6 +404,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
               <span class="lg-i"><span class="lg-dot" style="background:#1a7a52;border-radius:50%"></span>Entradas</span>
               <span class="lg-i"><span class="lg-dot" style="background:#b83a1c;border-radius:50%"></span>Saídas</span>
               <span class="lg-i"><span class="lg-dot" style="background:#5c3fa0;border-radius:50%"></span>Rendimento</span>
+              <span class="lg-i"><span class="lg-dot" style="background:#0e7490;border-radius:50%"></span>Aquisição de Bens</span>
               <span class="lg-i"><span class="lg-dot" style="background:transparent;border-radius:50%;border:2px dashed #6b6960"></span>Saldo médio</span>
             </div>
             <div style="display:flex;gap:4px">
@@ -464,6 +477,7 @@ let selAnos=[];    // multiple ano selection
 let selMeses=[];   // multiple mes selection
 let selNomes=[];   // multiple nome selection
 let selItems=[];   // multiple item selection
+let selTipos=[];   // multiple tipo selection
 let accessToken=null;
 
 // ── AUTO-REFRESH ──────────────────────────────────────────────────
@@ -620,6 +634,7 @@ function classify(item,lanc,def){
   if(u.includes('APLICACAO POUPANCA')||(u.includes('APLICAC')&&u.includes('POUPC')))return'investimento';
   if(u.includes('RESGATE POUPANCA')||(u.includes('RESGATE')&&u.includes('POUPC')))return'liquidacao';
   if(u.includes('RENDIMENTO POUPANCA')||(u.includes('RENDIMENTO')&&u.includes('POUPC')))return'rendimento';
+  if(u.includes('AQUISICAO DE BENS')||(u.includes('AQUISICAO')&&u.includes('BENS')))return'aquisicao';
   const l=nm(lanc);
   if(l==='ENTRADAS')return'entrada';
   if(l==='SAIDAS')return'saida';
@@ -670,13 +685,13 @@ function initSelects(){
   const acAno=document.getElementById('acAno');
   if(acAno){
     acAno.innerHTML=anos.map(a=>`<div class="ac-opt${selAnos.includes(String(a))?' ac-sel':''}" data-val="${a}"
-      onclick="event.stopPropagation();toggleMulti('ano','${a}')">${a}${selAnos.includes(String(a))?'<span style="float:right;color:#1a7a52">✓</span>':''}</div>`).join('');
+      onclick="event.stopPropagation();toggleSel('ano','${a}')">${a}${selAnos.includes(String(a))?'<span style="float:right;color:#1a7a52">✓</span>':''}</div>`).join('');
   }
 
   const acMes=document.getElementById('acMes');
   if(acMes){
     acMes.innerHTML=MESES.map((m,i)=>{const v=String(i+1);return`<div class="ac-opt${selMeses.includes(v)?' ac-sel':''}" data-val="${v}"
-      onclick="event.stopPropagation();toggleMulti('mes','${v}')">${m}${selMeses.includes(v)?'<span style="float:right;color:#1a7a52">✓</span>':''}</div>`;}).join('');
+      onclick="event.stopPropagation();toggleSel('mes','${v}')">${m}${selMeses.includes(v)?'<span style="float:right;color:#1a7a52">✓</span>':''}</div>`;}).join('');
   }
 }
 
@@ -700,6 +715,11 @@ function populateDrop(dropId){
       onclick="event.stopPropagation();toggleSel('ano','${a}')">
       ${a}${selAnos.includes(String(a))?'<span style="float:right;color:#1a7a52;font-size:13px">✓</span>':''}
     </div>`).join('');
+  } else if(dropId==='acTipo'){
+    drop.innerHTML=Object.keys(TLABEL).map(k=>`<div class="ac-opt${selTipos.includes(k)?' ac-sel':''}"
+      onclick="event.stopPropagation();toggleSel('tipo','${k}')">
+      ${TLABEL[k]}${selTipos.includes(k)?'<span style="float:right;color:#1a7a52;font-size:13px">✓</span>':''}
+    </div>`).join('');
   } else if(dropId==='acMes'){
     drop.innerHTML=MESES.map((m,i)=>{const v=String(i+1);return`<div class="ac-opt${selMeses.includes(v)?' ac-sel':''}"
       onclick="event.stopPropagation();toggleSel('mes','${v}')">
@@ -718,11 +738,13 @@ function toggleSel(field, val){
     selNomes=selNomes.includes(val)?selNomes.filter(v=>v!==val):[...selNomes,val];
   } else if(field==='item'){
     selItems=selItems.includes(val)?selItems.filter(v=>v!==val):[...selItems,val];
+  } else if(field==='tipo'){
+    selTipos=selTipos.includes(val)?selTipos.filter(v=>v!==val):[...selTipos,val];
   }
   renderMultiPills();
   applyFilters();
   // Keep dropdown open and refresh checkmarks
-  const dropId=field==='ano'?'acAno':field==='mes'?'acMes':field==='nome'?'acNome':'acItem';
+  const dropId=field==='ano'?'acAno':field==='mes'?'acMes':field==='tipo'?'acTipo':field==='nome'?'acNome':'acItem';
   if(field==='nome') onAcInputMulti('fNome','acNome','nome');
   else if(field==='item') onAcInputMulti('fItem','acItem','item');
   else { populateDrop(dropId); document.getElementById(dropId)?.classList.add('open'); }
@@ -736,25 +758,27 @@ function onAcInputMulti(iId,dId,field){
   const vals=[...new Set(allData.map(d=>d[field]).filter(v=>v&&v.trim()))].sort();
   const opts=q?vals.filter(v=>v.toLowerCase().includes(q)):vals;
   drop.innerHTML=opts.slice(0,80).map(o=>`<div class="ac-opt${selArr.includes(o)?' ac-sel':''}"
-    onclick="event.stopPropagation();toggleSel('${field}','${o.replace(/'/g,"\'").replace(/"/g,'&quot;')}')">${hlMatch(o,inp.value)}${selArr.includes(o)?'<span style="float:right;color:#1a7a52;font-size:13px">✓</span>':''}</div>`).join('')
+    onclick="event.stopPropagation();toggleSel('${field}',decodeURIComponent('${encodeURIComponent(o).replace(/'/g,'%27')}'))">${hlMatch(o,inp.value)}${selArr.includes(o)?'<span style="float:right;color:#1a7a52;font-size:13px">✓</span>':''}</div>`).join('')
     +(opts.length<vals.length?`<div class="ac-more">${opts.length} de ${vals.length}</div>`:'');
   drop.classList.add('open');
 }
 
 function renderMultiPills(){
-  const mkPill=(v,label,field)=>`<span class="mpill">${label}<span class="mpill-x" onclick="toggleSel('${field}','${v}')">×</span></span>`;
+  const mkPill=(v,label,field)=>`<span class="mpill">${label}<span class="mpill-x" onclick="toggleSel('${field}',decodeURIComponent('${encodeURIComponent(v).replace(/'/g,'%27')}'))">×</span></span>`;
   const ap=document.getElementById('anoPills');
   const mp=document.getElementById('mesPills');
   const np=document.getElementById('nomePills');
   const ip=document.getElementById('itemPills');
+  const tp=document.getElementById('tipoPills');
   if(ap) ap.innerHTML=selAnos.map(v=>mkPill(v,v,'ano')).join('');
   if(mp) mp.innerHTML=selMeses.map(v=>mkPill(v,MESES[parseInt(v)-1],'mes')).join('');
   if(np) np.innerHTML=selNomes.map(v=>mkPill(v,v,'nome')).join('');
   if(ip) ip.innerHTML=selItems.map(v=>mkPill(v,v,'item')).join('');
+  if(tp) tp.innerHTML=selTipos.map(v=>mkPill(v,TLABEL[v]||v,'tipo')).join('');
 }
 
 function clearAll(){
-  selAnos=[];selMeses=[];selNomes=[];selItems=[];
+  selAnos=[];selMeses=[];selNomes=[];selItems=[];selTipos=[];
   ['fNome','fItem','fVMin','fVMax'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.querySelectorAll('.ac-drop.open').forEach(d=>d.classList.remove('open'));
   renderMultiPills();
@@ -767,13 +791,14 @@ function applyFilters(){
 
   // Section filter
   if(section!=='dashboard'){
-    const m={entradas:'entrada',saidas:'saida',investimentos:['investimento','liquidacao','rendimento']};
+    const m={entradas:'entrada',saidas:['saida','aquisicao'],investimentos:['investimento','liquidacao','rendimento']};
     const t=m[section];
     base=base.filter(d=>Array.isArray(t)?t.includes(d.tipo):d.tipo===t);
   }
 
   // Tipo filter from metric click
   if(selTipo&&selTipo!=='saldo') base=base.filter(d=>d.tipo===selTipo);
+  if(selTipos.length>0) base=base.filter(d=>selTipos.includes(d.tipo));
 
   // Drill stack filters
   drillStack.forEach(ds=>{
@@ -812,7 +837,7 @@ function renderBC(){
   const parts=[{label:'Início',fn:()=>clearAll()}];
   const sl={dashboard:'Dashboard',entradas:'Entradas',saidas:'Saídas',investimentos:'Investimentos'};
   if(section!=='dashboard')parts.push({label:sl[section],fn:()=>{drillStack=[];selTipo=null;applyFilters();}});
-  if(selTipo){const tl={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança',saldo:'Saldo'};parts.push({label:tl[selTipo],fn:()=>{drillStack=[];selTipo=null;applyFilters();}});}
+  if(selTipo){const tl={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança',aquisicao:'Aquisição de Bens',saldo:'Saldo'};parts.push({label:tl[selTipo],fn:()=>{drillStack=[];selTipo=null;applyFilters();}});}
   if(selAnos.length||selMeses.length){
     const lb=[...selAnos,...selMeses.map(v=>MESES[parseInt(v)-1])].join(', ');
     parts.push({label:lb});
@@ -830,9 +855,9 @@ function renderPills(){
   selMeses.forEach(v=>pills.push({l:'Mês: '+MESES[parseInt(v)-1],c:()=>{toggleSel('mes',v);}}));
   selNomes.forEach(v=>pills.push({l:'Nome: '+v,c:()=>{toggleSel('nome',v);}}));
   if(!selNomes.length&&fv.nome)pills.push({l:'Nome: "'+fv.nome+'"',c:()=>{document.getElementById('fNome').value='';closeAc('acNome');applyFilters();}});
-  selItems.forEach(v=>pills.push({l:'Item: '+v,c:()=>{removeSelItem(v);}}));
   selItems.forEach(v=>pills.push({l:'Item: '+v,c:()=>{toggleSel('item',v);}}));
-  if(selTipo){const tl={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança',saldo:'Saldo'};pills.push({l:'Tipo: '+tl[selTipo],c:()=>{selTipo=null;applyFilters();}});}
+  selTipos.forEach(v=>pills.push({l:'Tipo: '+(TLABEL[v]||v),c:()=>{toggleSel('tipo',v);}}));
+  if(selTipo){const tl={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança',aquisicao:'Aquisição de Bens',saldo:'Saldo'};pills.push({l:'Tipo: '+tl[selTipo],c:()=>{selTipo=null;applyFilters();}});}
   drillStack.forEach((ds,i)=>pills.push({l:ds.label,c:()=>{drillStack=drillStack.slice(0,i);applyFilters();}}));
   document.getElementById('pills').innerHTML=pills.map(p=>`<span class="pill">${p.l}<span class="pill-x" onclick="(${p.c})()">×</span></span>`).join('');
 }
@@ -860,7 +885,8 @@ function renderMetrics(){
   const iv=filtered.filter(d=>d.tipo==='investimento').reduce((s,d)=>s+d.valor,0);
   const lq=filtered.filter(d=>d.tipo==='liquidacao').reduce((s,d)=>s+d.valor,0);
   const rend=filtered.filter(d=>d.tipo==='rendimento').reduce((s,d)=>s+d.valor,0);
-  const sl=e-s;
+  const aq=filtered.filter(d=>d.tipo==='aquisicao').reduce((s,d)=>s+d.valor,0);
+  const sl=e-s-aq;
 
   // Count distinct months in the full filtered set (all tipos)
   const nMeses=countMonths(filtered);
@@ -871,13 +897,15 @@ function renderMetrics(){
   const nMS =countMonths(filtered.filter(d=>d.tipo==='saida'));
   const nMIV=countMonths(filtered.filter(d=>d.tipo==='investimento'));
   const nMLQ=countMonths(filtered.filter(d=>d.tipo==='liquidacao'));
-  const nMSL=Math.max(nME,nMS); // saldo uses same period as E+S
+  const nMAQ=countMonths(filtered.filter(d=>d.tipo==='aquisicao'));
+  const nMSL=Math.max(nME,nMS,nMAQ); // saldo uses same period as E+S
 
   const avgE =nME >0?e /nME :0;
   const avgS =nMS >0?s /nMS :0;
   const avgIV=nMIV>0?iv/nMIV:0;
   const avgLQ=nMLQ>0?lq/nMLQ:0;
   const avgSL=nMSL>0?sl/nMSL:0;
+  const avgAQ=nMAQ>0?aq/nMAQ:0;
 
   const mkSub=(count,tipo,avg,nm)=>{
     const n=filtered.filter(d=>d.tipo===tipo).length;
@@ -887,6 +915,7 @@ function renderMetrics(){
   const cards=[
     {label:'Entradas',       val:fmtR(e),  cls:'mg',vcls:'g', sub:mkSub(0,'entrada',avgE,nME),     tipo:'entrada',      tip:'▼ detalhar'},
     {label:'Saídas',         val:fmtR(s),  cls:'mr',vcls:'r', sub:mkSub(0,'saida',avgS,nMS),       tipo:'saida',        tip:'▼ detalhar'},
+    {label:'Aquisição de Bens',val:fmtR(aq),cls:'mq',vcls:'',sub:mkSub(0,'aquisicao',avgAQ,nMAQ),tipo:'aquisicao',tip:'▼ detalhar'},
     {label:'Saldo',          val:fmtR(sl), cls:sl>=0?'mg':'mr',vcls:sl>=0?'g':'r',
       sub:`${sl>=0?'Positivo':'Negativo'} · <span class="metric-avg" title="Média por mês (${mLabel})">⌀ ${fmtR(avgSL)}/mês</span>`,
       tipo:'saldo',tip:'▼ detalhar'},
@@ -923,8 +952,8 @@ function clickMetric(tipo){
 }
 
 /* ── DRILL ──────────────────────────────────────────────────────── */
-const TCOLOR={entrada:'#1a7a52',saida:'#b83a1c',investimento:'#1855a3',liquidacao:'#8a5200',saldo:'#6b6960',rendimento:'#5c3fa0'};
-const TLABEL={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança'};
+const TCOLOR={entrada:'#1a7a52',saida:'#b83a1c',investimento:'#1855a3',liquidacao:'#8a5200',saldo:'#6b6960',rendimento:'#5c3fa0',aquisicao:'#0e7490'};
+const TLABEL={entrada:'Entradas',saida:'Saídas',investimento:'Investimento',liquidacao:'Liquidação',rendimento:'Rendimento Poupança',aquisicao:'Aquisição de Bens'};
 const AVATARCOLORS=['#e6f5ee','#faeae5','#e6eef9','#fdf0d6','#eeebf9','#e8e5df'];
 const AVATARTXT=['#1a7a52','#b83a1c','#1855a3','#8a5200','#5c3fa0','#6b6960'];
 
@@ -946,7 +975,7 @@ function renderDrill(){
       const k=`${ay}-${String(am).padStart(2,'0')}`;
       if(!byM[k])byM[k]={e:0,s:0,label:MESES[am-1]+'/'+String(ay).slice(2)};
       if(d.tipo==='entrada')byM[k].e+=d.valor;
-      else if(d.tipo==='saida')byM[k].s+=d.valor;
+      else if(d.tipo==='saida'||d.tipo==='aquisicao')byM[k].s+=d.valor;
     });
     const keys=Object.keys(byM).sort();
     const byY={};
@@ -958,7 +987,7 @@ function renderDrill(){
 
     html+=`<div class="drill-panel">
       <div class="drill-hd">
-        <span class="drill-title" style="color:#6b6960">Saldo — evolução mensal <span class="drill-hint">entradas menos saídas</span></span>
+        <span class="drill-title" style="color:#6b6960">Saldo — evolução mensal <span class="drill-hint">entradas menos saídas e aquisições</span></span>
         <button class="drill-close" onclick="selTipo=null;drillStack=[];applyFilters()">×</button>
       </div>
       <div class="drill-body">
@@ -1158,12 +1187,13 @@ function renderCharts(){
     const ay=d.anoN||d.data?.year,am=d.mesN||d.data?.month;
     if(!ay||!am) return;
     const k=`${ay}-${String(am).padStart(2,'0')}`;
-    if(!byM[k])byM[k]={e:0,s:0,iv:0,lq:0,rd:0};
+    if(!byM[k])byM[k]={e:0,s:0,iv:0,lq:0,rd:0,aq:0};
     if(d.tipo==='entrada')           byM[k].e  +=d.valor;
     else if(d.tipo==='saida')        byM[k].s  +=d.valor;
     else if(d.tipo==='investimento') byM[k].iv +=d.valor;
     else if(d.tipo==='liquidacao')   byM[k].lq +=d.valor;
     else if(d.tipo==='rendimento')   byM[k].rd +=d.valor;
+    else if(d.tipo==='aquisicao')    byM[k].aq +=d.valor;
   });
   const mks=Object.keys(byM).sort().slice(-18);
 
@@ -1178,6 +1208,7 @@ function renderCharts(){
       {label:'Investimento',data:mks.map(k=>Math.round(byM[k].iv)),backgroundColor:'#1855a3',borderRadius:3},
       {label:'Liquidação',  data:mks.map(k=>Math.round(byM[k].lq||0)),backgroundColor:'#8a5200',borderRadius:3},
       {label:'Rendimento',   data:mks.map(k=>Math.round(byM[k].rd||0)),backgroundColor:'#5c3fa0',borderRadius:3},
+      {label:'Aquisição de Bens',data:mks.map(k=>Math.round(byM[k].aq||0)),backgroundColor:'#0e7490',borderRadius:3},
     ]},
     options:{
       responsive:true,maintainAspectRatio:false,
@@ -1187,7 +1218,7 @@ function renderCharts(){
         datalabels:{
           display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
           anchor:'end',align:'top',offset:2,
-          color: ctx => ['#1a7a52','#b83a1c','#1855a3','#8a5200','#5c3fa0'][ctx.datasetIndex]||'#333',
+          color: ctx => ['#1a7a52','#b83a1c','#1855a3','#8a5200','#5c3fa0','#0e7490'][ctx.datasetIndex]||'#333',
           font:{size:7,weight:'600'},
           formatter: v => v>0 ? fmtShort(v) : '',
           clip:false
@@ -1210,13 +1241,14 @@ function renderCharts(){
   });
 
   // ── DONUT CHART ────────────────────────────────────────────────────
-  const tots=[0,0,0,0,0];
+  const tots=[0,0,0,0,0,0];
   filtered.forEach(d=>{
     if(d.tipo==='entrada')           tots[0]+=d.valor;
     else if(d.tipo==='saida')        tots[1]+=d.valor;
     else if(d.tipo==='investimento') tots[2]+=d.valor;
     else if(d.tipo==='liquidacao')   tots[3]+=d.valor;
     else if(d.tipo==='rendimento')   tots[4]+=d.valor;
+    else if(d.tipo==='aquisicao')    tots[5]+=d.valor;
   });
   const totalDonut=tots.reduce((a,b)=>a+b,0);
 
@@ -1224,10 +1256,10 @@ function renderCharts(){
   chartP=new Chart(document.getElementById('chartPizza'),{
     type:'doughnut',
     data:{
-      labels:['Entradas','Saídas','Investimento','Liquidação','Rendimento'],
+      labels:['Entradas','Saídas','Investimento','Liquidação','Rendimento','Aquisição de Bens'],
       datasets:[{
         data:tots.map(v=>Math.round(v)),
-        backgroundColor:['#1a7a52','#b83a1c','#1855a3','#8a5200','#5c3fa0'],
+        backgroundColor:['#1a7a52','#b83a1c','#1855a3','#8a5200','#5c3fa0','#0e7490'],
         borderWidth:0,hoverOffset:5
       }]
     },
@@ -1247,7 +1279,7 @@ function renderCharts(){
       },
       onClick:(evt,els)=>{
         if(!els.length) return;
-        const ts=['entrada','saida','investimento','liquidacao','rendimento'];
+        const ts=['entrada','saida','investimento','liquidacao','rendimento','aquisicao'];
         const t=ts[els[0].index];
         selTipo=selTipo===t?null:t;drillStack=[];applyFilters();
       }
@@ -1267,12 +1299,13 @@ function renderLineChart(){
     const ay=d.anoN||d.data?.year,am=d.mesN||d.data?.month;
     if(!ay||!am) return;
     const k=lineGran==='year'?String(ay):`${ay}-${String(am).padStart(2,'0')}`;
-    if(!byK[k])byK[k]={e:0,s:0,iv:0,lq:0,rd:0};
+    if(!byK[k])byK[k]={e:0,s:0,iv:0,lq:0,rd:0,aq:0};
     if(d.tipo==='entrada')           byK[k].e +=d.valor;
     else if(d.tipo==='saida')        byK[k].s +=d.valor;
     else if(d.tipo==='investimento') byK[k].iv+=d.valor;
     else if(d.tipo==='liquidacao')   byK[k].lq+=d.valor;
     else if(d.tipo==='rendimento')   byK[k].rd+=d.valor;
+    else if(d.tipo==='aquisicao')    byK[k].aq+=d.valor;
   });
   const keys=Object.keys(byK).sort();
   const labels=keys.map(k=>{
@@ -1284,7 +1317,8 @@ function renderLineChart(){
   const dataIV=keys.map(k=>Math.round(byK[k].iv||0));
   const dataLQ=keys.map(k=>Math.round(byK[k].lq||0));
   const dataRD=keys.map(k=>Math.round(byK[k].rd||0));
-  const dataD =keys.map(k=>Math.round(byK[k].e-byK[k].s));
+  const dataAQ=keys.map(k=>Math.round(byK[k].aq||0));
+  const dataD =keys.map(k=>Math.round(byK[k].e-byK[k].s-byK[k].aq));
   // When selTipo is rendimento, use rd as main dataset for visibility
   const isSaldoOrRendimento = selTipo==='rendimento'||selTipo==='saldo';
 
@@ -1297,6 +1331,7 @@ function renderLineChart(){
       {label:'Investimento',data:dataIV,borderColor:'#1855a3',backgroundColor:'transparent',          borderWidth:1.5,borderDash:[3,3],pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#1855a3',fill:false,tension:0.3,datalabels:{display:false}},
       {label:'Liquidação',  data:dataLQ,borderColor:'#8a5200',backgroundColor:'transparent',          borderWidth:1.5,borderDash:[3,3],pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#8a5200',fill:false,tension:0.3,datalabels:{display:false}},
       {label:'Rendimento',  data:dataRD,borderColor:'#5c3fa0',backgroundColor:'rgba(92,63,160,0.08)',borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#5c3fa0',fill:true, tension:0.3},
+      {label:'Aquisição de Bens',data:dataAQ,borderColor:'#0e7490',backgroundColor:'rgba(14,116,144,0.07)',borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#0e7490',fill:true,tension:0.3},
       {label:'Saldo',       data:dataD, borderColor:'#6b6960',backgroundColor:'transparent',          borderWidth:2,borderDash:[5,4], pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#6b6960',fill:false,tension:0.3,datalabels:{display:false}}
     ]},
     options:{
@@ -1309,7 +1344,8 @@ function renderLineChart(){
           afterBody:items=>{
             const e=items.find(i=>i.dataset.label==='Entradas')?.raw||0;
             const s=items.find(i=>i.dataset.label==='Saídas')?.raw||0;
-            return(e||s)?['─────────────',` Saldo: ${fmtR(e-s)}`]:[];
+            const a=items.find(i=>i.dataset.label==='Aquisição de Bens')?.raw||0;
+            return(e||s||a)?['─────────────',` Saldo: ${fmtR(e-s-a)}`]:[];
           }
         }},
         datalabels:{
@@ -1319,7 +1355,7 @@ function renderLineChart(){
             return v>0;
           },
           anchor:'end',align:'top',offset:4,
-          color:ctx=>ctx.dataset.label==='Entradas'?'#1a7a52':ctx.dataset.label==='Rendimento'?'#5c3fa0':'#b83a1c',
+          color:ctx=>ctx.dataset.label==='Entradas'?'#1a7a52':ctx.dataset.label==='Rendimento'?'#5c3fa0':ctx.dataset.label==='Aquisição de Bens'?'#0e7490':'#b83a1c',
           font:{size:8,weight:'600'},
           formatter:v=>fmtShort(v),
           clip:false
@@ -1383,10 +1419,11 @@ function renderAvgChart(){
     const ay=d.anoN||d.data?.year, am=d.mesN||d.data?.month;
     if(!ay||!am) return;
     const k=avgGran==='year'?String(ay):String(am);
-    if(!byK[k])byK[k]={e:0,s:0,rd:0,months:new Set()};
+    if(!byK[k])byK[k]={e:0,s:0,rd:0,aq:0,months:new Set()};
     if(d.tipo==='entrada')    byK[k].e +=d.valor;
     if(d.tipo==='saida')      byK[k].s +=d.valor;
     if(d.tipo==='rendimento') byK[k].rd+=d.valor;
+    if(d.tipo==='aquisicao')  byK[k].aq+=d.valor;
     byK[k].months.add(`${ay}-${am}`);
   });
 
@@ -1399,7 +1436,8 @@ function renderAvgChart(){
   const dataE =keys.map(k=>avg(k,'e'));
   const dataS =keys.map(k=>avg(k,'s'));
   const dataRD=keys.map(k=>avg(k,'rd'));
-  const dataSL=keys.map(k=>byK[k]?Math.round((byK[k].e-byK[k].s)/(byK[k].months.size||1)):0);
+  const dataAQ=keys.map(k=>avg(k,'aq'));
+  const dataSL=keys.map(k=>byK[k]?Math.round((byK[k].e-byK[k].s-byK[k].aq)/(byK[k].months.size||1)):0);
 
   if(chartAvg) chartAvg.destroy();
   chartAvg=new Chart(document.getElementById('chartAvg'),{
@@ -1408,6 +1446,7 @@ function renderAvgChart(){
       {label:'Entradas',   data:dataE,  backgroundColor:'rgba(26,122,82,0.75)', borderRadius:4},
       {label:'Saídas',     data:dataS,  backgroundColor:'rgba(184,58,28,0.75)',  borderRadius:4},
       {label:'Rendimento', data:dataRD, backgroundColor:'rgba(92,63,160,0.75)', borderRadius:4},
+      {label:'Aquisição de Bens', data:dataAQ, backgroundColor:'rgba(14,116,144,0.75)', borderRadius:4},
       {label:'Saldo médio',data:dataSL, type:'line',
         borderColor:'#6b6960',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],
         pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#6b6960',fill:false,tension:0.3,
@@ -1425,7 +1464,7 @@ function renderAvgChart(){
         datalabels:{
           display:ctx=>ctx.dataset.type!=='line'&&ctx.dataset.data[ctx.dataIndex]>0,
           anchor:'end',align:'end',
-          color:ctx=>{const cols=['#1a7a52','#b83a1c','#5c3fa0'];return cols[ctx.datasetIndex]||'#333';},
+          color:ctx=>{const cols=['#1a7a52','#b83a1c','#5c3fa0','#0e7490'];return cols[ctx.datasetIndex]||'#333';},
           font:{size:7,weight:'600'},
           formatter:v=>fmtShort(v),
           clip:false,
@@ -1451,8 +1490,8 @@ function renderTable(){
   document.getElementById('tableCt').textContent=`${total.toLocaleString('pt-BR')} registros`;
   document.getElementById('pagInfo').textContent=`Página ${page} de ${totalP}`;
   const tbody=document.getElementById('tableBody');
-  const tipoMap={entrada:'<span class="badge be">↑ Entrada</span>',saida:'<span class="badge bs">↓ Saída</span>',investimento:'<span class="badge bi">◎ Investimento</span>',liquidacao:'<span class="badge bl">◈ Liquidação</span>'};
-  const vcls={entrada:'vp',saida:'vn',investimento:'vb',liquidacao:'va'};
+  const tipoMap={entrada:'<span class="badge be">↑ Entrada</span>',saida:'<span class="badge bs">↓ Saída</span>',investimento:'<span class="badge bi">◎ Investimento</span>',liquidacao:'<span class="badge bl">◈ Liquidação</span>',rendimento:'<span class="badge bp">✦ Rendimento</span>',aquisicao:'<span class="badge bq">▣ Aquisição de Bens</span>'};
+  const vcls={entrada:'vp',saida:'vn',investimento:'vb',liquidacao:'va',aquisicao:'vn'};
   if(!pd2.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:26px;color:#9e9b93">Nenhum lançamento encontrado.</td></tr>';return;}
   const showObs=showObsCol;
   // Show/hide obs column header
@@ -1530,35 +1569,10 @@ function pickAc(iId,dId,el){
   document.getElementById(iId).value=val;closeAc(dId);applyFilters();
 }
 
-function onAcInputMulti(iId,dId,field){
-  const inp=document.getElementById(iId),drop=document.getElementById(dId);
-  const q=inp.value;
-  const selArr=field==='nome'?selNomes:selItems;
-  const vals=[...new Set(allData.map(d=>d[field]).filter(v=>v&&v.trim()))].sort();
-  const opts=q?vals.filter(v=>v.toLowerCase().includes(q.toLowerCase())):vals;
-  const tot=vals.length;
-  drop.innerHTML=opts.slice(0,80).map((o,i)=>{
-    const isSel=selArr.includes(o);
-    return`<div class="ac-opt${isSel?' ac-sel':''}" data-val="${o.replace(/"/g,'&quot;')}" data-idx="${i}"
-      onclick="event.stopPropagation();pickAc('${iId}','${dId}',this)"
-      onmouseover="hlAc('${dId}',${i})">${hlMatch(o,q)}${isSel?'<span style="float:right;color:#1a7a52;font-size:12px">✓</span>':''}</div>`;
-  }).join('')+(opts.length<tot?`<div class="ac-more">${opts.length} de ${tot}</div>`:'');
-  drop.classList.add('open');
-}
 
 function removeSelNome(v){selNomes=selNomes.filter(x=>x!==v);renderMultiPills();applyFilters();}
 function removeSelItem(v){selItems=selItems.filter(x=>x!==v);renderMultiPills();applyFilters();}
 
-function renderMultiPills(){
-  const ap=document.getElementById('anoPills');
-  const mp=document.getElementById('mesPills');
-  const np=document.getElementById('nomePills');
-  const ip=document.getElementById('itemPills');
-  if(ap) ap.innerHTML=selAnos.map(v=>`<span class="mpill">${v}<span class="mpill-x" onmousedown="toggleMulti('ano','${v}')">×</span></span>`).join('');
-  if(mp) mp.innerHTML=selMeses.map(v=>`<span class="mpill">${MESES[parseInt(v)-1]}<span class="mpill-x" onmousedown="toggleMulti('mes','${v}')">×</span></span>`).join('');
-  if(np) np.innerHTML=selNomes.map(v=>`<span class="mpill">${v}<span class="mpill-x" onmousedown="removeSelNome('${v.replace(/'/g,"\\'")}')">×</span></span>`).join('');
-  if(ip) ip.innerHTML=selItems.map(v=>`<span class="mpill">${v}<span class="mpill-x" onmousedown="removeSelItem('${v.replace(/'/g,"\\'")}')">×</span></span>`).join('');
-}
 function hlAc(dId,idx){acHL[dId]=idx;document.querySelectorAll(`#${dId} .ac-opt`).forEach((e,i)=>e.classList.toggle('hl',i===idx));}
 function closeAc(dId){document.getElementById(dId).classList.remove('open');acHL[dId]=-1;}
 function onAcKey(e,dId,iId){const drop=document.getElementById(dId),items=drop.querySelectorAll('.ac-opt');if(!drop.classList.contains('open'))return;if(e.key==='ArrowDown'){e.preventDefault();acHL[dId]=Math.min(acHL[dId]+1,items.length-1);hlAc(dId,acHL[dId]);items[acHL[dId]]?.scrollIntoView({block:'nearest'});}else if(e.key==='ArrowUp'){e.preventDefault();acHL[dId]=Math.max(acHL[dId]-1,0);hlAc(dId,acHL[dId]);items[acHL[dId]]?.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'){e.preventDefault();if(acHL[dId]>=0&&items[acHL[dId]]){document.getElementById(iId).value=items[acHL[dId]].dataset.val;closeAc(dId);applyFilters();}}else if(e.key==='Escape')closeAc(dId);}
@@ -1654,71 +1668,17 @@ async function manualRefresh(){
 }
 
 /* ── SORT HELPERS ─────────────────────────────────────────────────── */
-function sortBy(col){
-  if(sortTable.col===col) sortTable.dir*=-1;
-  else{ sortTable.col=col; sortTable.dir=col==='data'||col==='valor'?-1:1; }
-  renderTable();
-}
-function sortPessoasBy(col){
-  if(sortPessoas.col===col) sortPessoas.dir*=-1;
-  else{ sortPessoas.col=col; sortPessoas.dir=-1; }
-  renderDrill();
-}
-function sortItensBy(col){
-  if(sortItens.col===col) sortItens.dir*=-1;
-  else{ sortItens.col=col; sortItens.dir=-1; }
-  renderDrill();
-}
-
-function applyTableSort(arr){
-  const{col,dir}=sortTable;
-  return [...arr].sort((a,b)=>{
-    let va,vb;
-    if(col==='data'){
-      va=new Date(a.anoN||a.data?.year||0,(a.mesN||a.data?.month||1)-1,a.data?.day||1);
-      vb=new Date(b.anoN||b.data?.year||0,(b.mesN||b.data?.month||1)-1,b.data?.day||1);
-      return(va-vb)*dir;
-    }
-    if(col==='valor') return(a.valor-b.valor)*dir;
-    va=String(a[col]||'').toLowerCase();
-    vb=String(b[col]||'').toLowerCase();
-    return va<vb?-dir:va>vb?dir:0;
-  });
-}
-
-function updateSortHeaders(){
-  ['data','tipo','nome','item','valor'].forEach(c=>{
-    const el=document.getElementById('sh-'+c);
-    if(!el) return;
-    el.classList.remove('asc','desc');
-    if(sortTable.col===c) el.classList.add(sortTable.dir===1?'asc':'desc');
-  });
-}
 
 
-function rowClick(nome,tipo){
-  // Click row → seleciona tipo e drilla no nome
-  const alr=drillStack.find(d=>d.type==='nome'&&d.value===nome);
-  if(alr){drillStack=drillStack.filter(d=>d.type!=='nome'&&d.type!=='item');selTipo=null;}
-  else{selTipo=tipo;drillStack=drillStack.filter(d=>d.type!=='nome'&&d.type!=='item');if(nome)drillStack.push({type:'nome',value:nome,label:nome});}
-  applyFilters();
-  setTimeout(()=>document.getElementById('drillArea').scrollIntoView({behavior:'smooth',block:'nearest'}),80);
-}
 
-function pRange(c,t){if(t<=7)return Array.from({length:t},(_,i)=>i+1);if(c<=4)return[1,2,3,4,5,'…',t];if(c>=t-3)return[1,'…',t-4,t-3,t-2,t-1,t];return[1,'…',c-1,c,c+1,'…',t];}
+
+
 
 /* ── AUTOCOMPLETE ───────────────────────────────────────────────── */
 
 
 
-function getAcOpts(field,q){const vals=[...new Set(allData.map(d=>d[field]).filter(v=>v&&v.trim()))].sort();if(!q)return vals.slice(0,80);return vals.filter(v=>v.toLowerCase().includes(q.toLowerCase())).slice(0,80);}
-function hlMatch(t,q){if(!q)return t;const i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return t;return t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length);}
-function onAcInput(iId,dId,field){const inp=document.getElementById(iId),drop=document.getElementById(dId);const q=inp.value;acHL[dId]=-1;const opts=getAcOpts(field,q);const tot=[...new Set(allData.map(d=>d[field]).filter(v=>v&&v.trim()))].length;drop.innerHTML=(!opts.length)?'<div class="ac-opt" style="color:var(--t3)">Nenhum resultado</div>':opts.map((o,i)=>`<div class="ac-opt" data-val="${o.replace(/"/g,'&quot;')}" data-idx="${i}" onmousedown="pickAc('${iId}','${dId}',this)" onmouseover="hlAc('${dId}',${i})">${hlMatch(o,q)}</div>`).join('')+(opts.length<tot?`<div class="ac-more">${opts.length} de ${tot}</div>`:'');drop.classList.add('open');applyFilters();}
-function pickAc(iId,dId,el){document.getElementById(iId).value=el.dataset.val;closeAc(dId);applyFilters();}
-function hlAc(dId,idx){acHL[dId]=idx;document.querySelectorAll(`#${dId} .ac-opt`).forEach((e,i)=>e.classList.toggle('hl',i===idx));}
-function closeAc(dId){document.getElementById(dId).classList.remove('open');acHL[dId]=-1;}
-function onAcKey(e,dId,iId){const drop=document.getElementById(dId),items=drop.querySelectorAll('.ac-opt');if(!drop.classList.contains('open'))return;if(e.key==='ArrowDown'){e.preventDefault();acHL[dId]=Math.min(acHL[dId]+1,items.length-1);hlAc(dId,acHL[dId]);items[acHL[dId]]?.scrollIntoView({block:'nearest'});}else if(e.key==='ArrowUp'){e.preventDefault();acHL[dId]=Math.max(acHL[dId]-1,0);hlAc(dId,acHL[dId]);items[acHL[dId]]?.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'){e.preventDefault();if(acHL[dId]>=0&&items[acHL[dId]]){document.getElementById(iId).value=items[acHL[dId]].dataset.val;closeAc(dId);applyFilters();}}else if(e.key==='Escape')closeAc(dId);}
-document.addEventListener('click',e=>{if(!e.target.closest('.ac-wrap')){closeAc('acNome');closeAc('acItem');}});
+
 
 // Register datalabels plugin globally (only for charts that opt-in)
 // Charts without datalabels config will have display:false by default
@@ -1726,76 +1686,11 @@ Chart.register(ChartDataLabels);
 Chart.defaults.set('plugins.datalabels',{display:false});
 
 /* ── REFRESH ─────────────────────────────────────────────────────── */
-async function loadData(){
-  const btn=document.getElementById('btnRefresh');
-  const icon=document.getElementById('refreshIcon');
-  if(btn){btn.disabled=true;btn.classList.add('spinning');}
-  try{
-    const[e,s]=await Promise.all([fetchSheet('ENTRADAS_'),fetchSheet('SAIDAS_')]);
-    allData=[...buildRows(e,'entrada'),...buildRows(s,'saida')]
-      .sort((a,b)=>{
-        const ay=a.anoN||a.data?.year||0,am=a.mesN||a.data?.month||0,ad=a.data?.day||0;
-        const by=b.anoN||b.data?.year||0,bm=b.mesN||b.data?.month||0,bd=b.data?.day||0;
-        return new Date(by,bm-1,bd)-new Date(ay,am-1,ad);
-      });
-    lastRefresh=new Date();
-    updateRefreshStatus();
-    initSelects();
-    applyFilters();
-    return true;
-  }catch(e){
-    const st=document.getElementById('refreshStatus');
-    if(st)st.innerHTML=`<span style="color:var(--red)">Erro ao atualizar: ${e.message}</span>`;
-    return false;
-  }finally{
-    if(btn){btn.disabled=false;btn.classList.remove('spinning');}
-  }
-}
 
-function updateRefreshStatus(){
-  const st=document.getElementById('refreshStatus');
-  if(!st||!lastRefresh) return;
-  const t=lastRefresh.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  const n=allData.length;
-  const cdTxt=refreshMinutes>0?`<span class="cd">— próx. em <b id="cdNum">${refreshMinutes}:00</b></span>`:'';
-  st.innerHTML=`Atualizado às <b>${t}</b> · ${n.toLocaleString('pt-BR')} registros ${cdTxt}`;
-}
 
-function tickCountdown(){
-  const el=document.getElementById('cdNum');
-  if(!el){countdown=0;return;}
-  countdown=Math.max(0,countdown-1);
-  const m=Math.floor(countdown/60),s=countdown%60;
-  el.textContent=`${m}:${String(s).padStart(2,'0')}`;
-  if(countdown===0) loadData().then(()=>{startCountdown();});
-}
 
-function startCountdown(){
-  if(refreshTimer) clearInterval(refreshTimer);
-  if(!refreshMinutes){refreshTimer=null;return;}
-  countdown=refreshMinutes*60;
-  refreshTimer=setInterval(tickCountdown,1000);
-}
 
-function setInterval_(){
-  const sel=document.getElementById('intervalSel');
-  refreshMinutes=parseInt(sel.value)||0;
-  if(refreshTimer) clearInterval(refreshTimer);
-  refreshTimer=null;
-  if(refreshMinutes>0) startCountdown();
-  else{
-    // remove countdown from status
-    const st=document.getElementById('refreshStatus');
-    if(st&&lastRefresh){const t=lastRefresh.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const n=allData.length;st.innerHTML=`Atualizado às <b>${t}</b> · ${n.toLocaleString('pt-BR')} registros`;}
-  }
-}
 
-async function manualRefresh(){
-  if(refreshTimer) clearInterval(refreshTimer);
-  refreshTimer=null;
-  await loadData();
-  if(refreshMinutes>0) startCountdown();
-}
 
 async function init(){
   try{
