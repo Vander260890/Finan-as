@@ -677,6 +677,8 @@ function buildRows(rows,def){
     const ano=kAno?String(r[kAno]||''):'';
     const mesRaw=kMes?String(r[kMes]||''):'';
     if(!valor&&!nome&&!item)return null;
+    // Lançamento de controle de caixa: ignorado em todos os cálculos
+    if(/SOBRAS?\s+(DO\s+)?MES\s+ANTERIOR/.test(nm(item)))return null;
     // Use DATA column as primary source for all date parts
     const mesN  = data?.month || parseMes(mesRaw) || null;
     const anoN  = data?.year  || parseInt(ano)    || null;
