@@ -704,6 +704,8 @@ function buildRows(rows,def){
     if(!valor&&!nome&&!item)return null;
     // Lançamento de controle de caixa: ignorado em todos os cálculos
     if(/SOBRAS?\s+(DO\s+)?MES\s+ANTERIOR/.test(nm(item)))return null;
+    // Mensalidade do grupo de família: dinheiro de terceiros, fora de todos os cálculos
+    if(/GRUPO\s+(DOS?\s+)?PAPPIS?/.test(nm(item))&&classify(item,lanc,def)==='entrada')return null;
     // Use DATA column as primary source for all date parts
     const mesN  = data?.month || parseMes(mesRaw) || null;
     const anoN  = data?.year  || parseInt(ano)    || null;
@@ -1364,6 +1366,7 @@ function parseBudgetRows(ano,rows){
     if(!col)continue;
     if(!a||na.startsWith('TOTAL')){col=false;continue;}
     if(/SOBRAS?\s+(DO\s+)?MES\s+ANTERIOR/.test(na))continue;
+    if(/GRUPO\s+(DOS?\s+)?PAPPIS?/.test(na)&&mode==='entrada')continue;
     const t=classify(a,'',mode==='entrada'?'entrada':'saida');
     if(t==='investimento'||t==='liquidacao'||t==='rendimento')continue;
     const v=[];for(let i=1;i<=12;i++)v.push(parseNumBR(r[i]));
