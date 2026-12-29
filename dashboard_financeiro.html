@@ -255,7 +255,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
         🔓 Sair / Trocar conta
       </button>
       <div class="sb-bottom"><span class="dot"></span>Google Sheets API</div>
-      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 28/12 · ignora Grupo Pappis</div>
+      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · Pappis e bens fora do orçado</div>
     </div>
   </aside>
 
@@ -1429,7 +1429,7 @@ function orcCompute(){
     const y=d.anoN||d.data?.year,m=d.mesN||d.data?.month;
     if(!y||!m||!anos.includes(y)||!meses.includes(m))return;
     let lado=null;
-    if(d.tipo==='entrada')lado='entrada';else if(d.tipo==='saida'||d.tipo==='aquisicao')lado='saida';else return;
+    if(d.tipo==='entrada')lado='entrada';else if(d.tipo==='saida')lado='saida';else return; // aquisição de bens é transferência para ativo: fora do orçado × realizado
     const e=get(lado,d.item);e.real+=d.valor;e.realM[m-1]+=d.valor;
     const t=T(y,m);if(lado==='entrada')t.re+=d.valor;else t.rs+=d.valor;
   });
