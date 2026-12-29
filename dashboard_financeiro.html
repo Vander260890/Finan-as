@@ -255,7 +255,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
         🔓 Sair / Trocar conta
       </button>
       <div class="sb-bottom"><span class="dot"></span>Google Sheets API</div>
-      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · Pappis e bens fora do orçado</div>
+      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · card Resultado orçado × realizado</div>
     </div>
   </aside>
 
@@ -1476,6 +1476,7 @@ function renderOrc(keepFocus){
     {l:'Saídas realizadas',v:fmtR(c.rs),cls:'mr',vc:dS>0?'r':'g',s:`${pc(c.rs,c.os)} do orçado · ${sg(dS)}`},
     {l:'Saldo orçado',v:fmtR(so),cls:'mx',vc:so>=0?'g':'r',s:'entradas − saídas orçadas'},
     {l:'Saldo realizado',v:fmtR(sr),cls:'mb',vc:sr>=0?'g':'r',s:`${sg(sr-so)} vs orçado`},
+    {l:'Resultado: realizado × orçado',v:sg(sr-so),cls:'mp',vc:sr-so>=0?'g':'r',s:`${so>=0?'superávit':'déficit'} orçado (${fmtR(so)}) → ${sr>=0?'superávit':'déficit'} realizado (${fmtR(sr)})`},
   ];
   document.getElementById('orcMetrics').innerHTML=cards.map(k=>`<div class="metric ${k.cls}" style="cursor:default"><div class="ml">${k.l}</div><div class="mv ${k.vc}">${k.v}</div><div class="ms">${k.s}</div></div>`).join('');
   // gráficos
