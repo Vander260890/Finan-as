@@ -255,7 +255,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
         🔓 Sair / Trocar conta
       </button>
       <div class="sb-bottom"><span class="dot"></span>Google Sheets API</div>
-      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · card Resultado orçado × realizado</div>
+      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · bens no orçado (liga/desliga)</div>
     </div>
   </aside>
 
@@ -1344,7 +1344,7 @@ function renderCharts(){
 
 /* ── ORÇADO × REALIZADO ───────────────────────────────────────────── */
 let budgets=[],budgetsLoaded=false,orcOpen=false;
-let orcAnos=[],orcMeses=[],orcLados=[],orcSearch='',orcItemSel=null,orcSort={k:'orc',dir:-1},orcRows=[];
+let orcBens=true;let orcAnos=[],orcMeses=[],orcLados=[],orcSearch='',orcItemSel=null,orcSort={k:'orc',dir:-1},orcRows=[];
 let chartOE=null,chartOS=null;
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function parseNumBR(v){
@@ -1410,7 +1410,8 @@ function orcToggle(f,v){
   const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);
   orcItemSel=null;renderOrc();
 }
-function orcReset(){orcAnos=[];orcMeses=[];orcLados=[];orcSearch='';orcItemSel=null;const ys=orcYears(),cur=new Date().getFullYear(),pick=ys.filter(y=>y<=cur);orcAnos=[pick.length?pick[pick.length-1]:(ys[ys.length-1]||cur)];renderOrc();}
+function orcSetBens(v){orcBens=v;renderOrc();}
+function orcReset(){orcBens=true;orcAnos=[];orcMeses=[];orcLados=[];orcSearch='';orcItemSel=null;const ys=orcYears(),cur=new Date().getFullYear(),pick=ys.filter(y=>y<=cur);orcAnos=[pick.length?pick[pick.length-1]:(ys[ys.length-1]||cur)];renderOrc();}
 function orcSortBy(k){if(orcSort.k===k)orcSort.dir*=-1;else orcSort={k,dir:k==='item'?1:-1};renderOrc();}
 function orcPickItem(i){const r=orcRows[i];if(!r)return;orcItemSel=(orcItemSel===r.k)?null:r.k;renderOrc();}
 function orcSetSearch(v){orcSearch=v;renderOrc(true);}
@@ -1429,7 +1430,7 @@ function orcCompute(){
     const y=d.anoN||d.data?.year,m=d.mesN||d.data?.month;
     if(!y||!m||!anos.includes(y)||!meses.includes(m))return;
     let lado=null;
-    if(d.tipo==='entrada')lado='entrada';else if(d.tipo==='saida')lado='saida';else return; // aquisição de bens é transferência para ativo: fora do orçado × realizado
+    if(d.tipo==='entrada')lado='entrada';else if(d.tipo==='saida'||(d.tipo==='aquisicao'&&orcBens))lado='saida';else return; // aquisição de bens: o orçamento já prevê a compra, então entra por padrão (chave liga/desliga)
     const e=get(lado,d.item);e.real+=d.valor;e.realM[m-1]+=d.valor;
     const t=T(y,m);if(lado==='entrada')t.re+=d.valor;else t.rs+=d.valor;
   });
@@ -1460,6 +1461,7 @@ function renderOrc(keepFocus){
     <div class="fg"><span class="fl">Ano (vários)</span><div style="display:flex;gap:4px;flex-wrap:wrap">${ys.map(y=>orcChip(orcAnos.includes(y),y,`orcToggle('ano',${y})`)).join('')}</div></div>
     <div class="fg"><span class="fl">Mês (vários · nenhum = todos)</span><div style="display:flex;gap:4px;flex-wrap:wrap">${MESES.map((m,i)=>orcChip(orcMeses.includes(i+1),m,`orcToggle('mes',${i+1})`)).join('')}</div></div>
     <div class="fg"><span class="fl">Tipo</span><div style="display:flex;gap:4px">${orcChip(orcLados.includes('entrada'),'Entradas',"orcToggle('lado','entrada')")}${orcChip(orcLados.includes('saida'),'Saídas',"orcToggle('lado','saida')")}</div></div>
+    <div class="fg"><span class="fl">Aquisição de bens</span><div style="display:flex;gap:4px">${orcChip(orcBens,'Incluir',"orcSetBens(true)")}${orcChip(!orcBens,'Excluir',"orcSetBens(false)")}</div></div>
     <div class="fg"><span class="fl">Buscar item</span><input id="orcSearch" type="text" value="${escH(orcSearch)}" placeholder="ex: mercado" oninput="orcSetSearch(this.value)" style="height:26px;font-size:12px;padding:0 8px;border:1px solid var(--border2);border-radius:var(--rs);width:150px"/></div>
     <button class="btn-clear" onclick="orcReset()">Limpar</button></div>`;
   const fEl=document.getElementById('orcFilters');
