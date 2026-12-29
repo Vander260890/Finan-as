@@ -255,7 +255,7 @@ td.vb{color:var(--blue);font-weight:600}td.va{color:var(--amber);font-weight:600
         🔓 Sair / Trocar conta
       </button>
       <div class="sb-bottom"><span class="dot"></span>Google Sheets API</div>
-      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · bens no orçado (liga/desliga)</div>
+      <div id="verStamp" style="font-size:10px;color:rgba(255,255,255,0.35);text-align:center;margin-top:2px">Versão 29/12 · Limpar zera todos os filtros</div>
     </div>
   </aside>
 
@@ -1344,7 +1344,7 @@ function renderCharts(){
 
 /* ── ORÇADO × REALIZADO ───────────────────────────────────────────── */
 let budgets=[],budgetsLoaded=false,orcOpen=false;
-let orcBens=true;let orcAnos=[],orcMeses=[],orcLados=[],orcSearch='',orcItemSel=null,orcSort={k:'orc',dir:-1},orcRows=[];
+let orcInit=false;let orcBens=true;let orcAnos=[],orcMeses=[],orcLados=[],orcSearch='',orcItemSel=null,orcSort={k:'orc',dir:-1},orcRows=[];
 let chartOE=null,chartOS=null;
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function parseNumBR(v){
@@ -1398,7 +1398,7 @@ async function openOrc(){
       return;
     }
   }
-  if(!orcAnos.length){const ys=orcYears();const cur=new Date().getFullYear();const pick=ys.filter(y=>y<=cur);orcAnos=[pick.length?pick[pick.length-1]:(ys[ys.length-1]||cur)];}
+  if(!orcInit&&!orcAnos.length){orcInit=true;const ys=orcYears();const cur=new Date().getFullYear();const pick=ys.filter(y=>y<=cur);orcAnos=[pick.length?pick[pick.length-1]:(ys[ys.length-1]||cur)];}
   renderOrc();
 }
 function orcYears(){
@@ -1411,7 +1411,7 @@ function orcToggle(f,v){
   orcItemSel=null;renderOrc();
 }
 function orcSetBens(v){orcBens=v;renderOrc();}
-function orcReset(){orcBens=true;orcAnos=[];orcMeses=[];orcLados=[];orcSearch='';orcItemSel=null;const ys=orcYears(),cur=new Date().getFullYear(),pick=ys.filter(y=>y<=cur);orcAnos=[pick.length?pick[pick.length-1]:(ys[ys.length-1]||cur)];renderOrc();}
+function orcReset(){orcInit=true;orcBens=true;orcAnos=[];orcMeses=[];orcLados=[];orcSearch='';orcItemSel=null;renderOrc();}
 function orcSortBy(k){if(orcSort.k===k)orcSort.dir*=-1;else orcSort={k,dir:k==='item'?1:-1};renderOrc();}
 function orcPickItem(i){const r=orcRows[i];if(!r)return;orcItemSel=(orcItemSel===r.k)?null:r.k;renderOrc();}
 function orcSetSearch(v){orcSearch=v;renderOrc(true);}
